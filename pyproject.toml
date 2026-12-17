@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "homebrain-core"
+version = "0.1.0"
+description = "Offline comparison of morning heating schedules with temporary wake intentions"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/FollowTheNull/homebrain-core"
+
+[tool.setuptools]
+py-modules = ["homebrain_core"]
