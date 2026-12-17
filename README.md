@@ -36,6 +36,55 @@ reading is 3 °C below forecast. The daytime target is 20 °C.
 If the original schedule runs and the measured temperature is 18.70 °C,
 the forecast error is +0.36 °C. The alternative starts remain unobserved.
 
+## Optional local MCP server
+
+A client can launch HomeBrain as a child process over standard input/output.
+Use Python 3.12+ from the repository root on macOS or Linux:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install '.[mcp]'
+.venv/bin/python -m unittest -v
+.venv/bin/python -c 'from pathlib import Path; print(Path(".venv/bin/homebrain-mcp").absolute())'
+```
+
+For clients using this JSON format, replace the command with the absolute path printed above.
+On Windows use the launcher in `.venv\\Scripts`. The client starts the process on demand.
+
+```json
+{
+  "mcpServers": {
+    "homebrain-core": {
+      "command": "/absolute/path/to/.venv/bin/homebrain-mcp",
+      "args": []
+    }
+  }
+}
+```
+
+Try asking *“Using HomeBrain Core's synthetic example, what changes if I wake up at
+06:30 instead of 07:00? Explain the choice and the colder case.”*
+
+| Tool | Arguments | Result |
+|---|---|---|
+| `homebrain_get_status` | `{}` | Version and simulation limits |
+| `homebrain_simulate_scenario` | `{"scenario":{}}` | Inputs and complete forecast |
+| `homebrain_predict_comfort` | `{"scenario":{"wake":"06:30"}}` | Temperatures at wake and 20 minutes later |
+| `homebrain_compare_schedules` | `{"scenario":{}}` | Temperature and heat demand deltas |
+| `homebrain_explain_decision` | `{"scenario":{}}` | Rule and margin per candidate |
+| `homebrain_preview_intention` | `{"scenario":{},"new_wake":"06:30"}` | Before and after without saving |
+| `homebrain_get_recommendations` | `{"scenario":{"outside_c":-8}}` | Latest feasible starts, null when unreachable |
+| `homebrain_evaluate_accuracy` | `{"samples":[{"predicted_c":18.34,"observed_c":18.7}]}` | Bias, MAE and RMSE in °C for 1–366 pairs |
+
+Every call is independent. Reuse the same scenario across calls. Defaults match the
+demo. The simulation starts at 03:00 on a fictional fixed-offset Monday. Specify
+`wake` from 05:00 to 11:40 and `scheduled_start` from 05:00 to 12:00 on the half hour.
+Other optional fields are `indoor_c`, `night_c`, `target_c`, `heating` (initial state),
+`heating_rate_c_per_h`, `cooling_k_per_h`, `forecast_c` (constant forecast) and
+`outside_c` (initial reading for the colder case). No weather or household data is fetched.
+The server does not listen on a network port. Client and model providers may process
+arguments and results. Use fictional inputs for demonstrations.
+
 ## How it works
 
 1. **Estimate a routine.** Pass comparable mornings keyed by ISO date to

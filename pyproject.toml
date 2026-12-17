@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "homebrain-core"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline comparison of morning heating schedules with temporary wake intentions"
 readme = "README.md"
 license = "Apache-2.0"
@@ -15,4 +15,10 @@ dependencies = []
 Repository = "https://github.com/FollowTheNull/homebrain-core"
 
 [tool.setuptools]
-py-modules = ["homebrain_core"]
+py-modules = ["homebrain_core", "homebrain_mcp"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.30,<2"]
+
+[project.scripts]
+homebrain-mcp = "homebrain_mcp:main"
